@@ -1,0 +1,6 @@
+{
+  "name": "Grade Guard Pro",
+  "description": "Smart Academic Management & Marksheet Generation System",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

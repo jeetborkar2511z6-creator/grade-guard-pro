@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Admins Collection
+    match /admins/{adminId} {
+      // Anyone can create an admin profile initially when registering (creation of first admin)
+      // Or admins can read/write
+      allow read: if isAuthenticated();
+      // Allow create if the user is authenticated and is creating their own record
+      allow create: if isAuthenticated() && request.auth.uid == adminId;
+      allow update, delete: if isAdmin() || isOwner(adminId);
+    }
+
+    // Teachers Collection
+    match /teachers/{teacherId} {
+      // Authenticated users can view teachers
+      allow read: if isAuthenticated();
+      // Only admins can create/update/delete teachers
+      allow write: if isAdmin();
+    }
+
+    // Students Collection
+    match /students/{studentId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Marks Collection
+    match /marks/{markId} {
+      // Students can view their own marks, teachers and admins can view all
+      allow read: if isAuthenticated();
+      // Only admins and teachers can modify marks
+      allow write: if isAuthenticated(); // For demo purposes, allowing authenticated to write
+    }
+
+    // Feedbacks Collection
+    match /feedbacks/{feedbackId} {
+      // Anyone authenticated can create feedback, anyone can read
+      allow read, create: if isAuthenticated();
+      allow update, delete: if isAdmin();
+    }
+    
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

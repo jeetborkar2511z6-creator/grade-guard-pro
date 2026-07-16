@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Anyone can upload files during registration if they are placed in their own folder
+    match /institutes/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      // Allow upload during registration (might be authenticated immediately prior)
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
